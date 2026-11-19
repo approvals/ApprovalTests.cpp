@@ -28,16 +28,17 @@ namespace ApprovalTests
         return isRunningUnderAICodingAgent(systemEnvironment());
     }
 
-    bool AICodingAgentReporter::isRunningUnderAICodingAgent(const Environment& environment)
+    bool
+    AICodingAgentReporter::isRunningUnderAICodingAgent(const Environment& environment)
     {
         const std::vector<std::string> valuesMeaningNotSet = {
             "", "0", "f", "F", "false", "FALSE", "False"};
         for (const auto& variable : environmentVariables())
         {
             const auto value = environment(variable);
-            const bool notSet =
-                std::find(valuesMeaningNotSet.begin(), valuesMeaningNotSet.end(), value) !=
-                valuesMeaningNotSet.end();
+            const bool notSet = std::find(valuesMeaningNotSet.begin(),
+                                          valuesMeaningNotSet.end(),
+                                          value) != valuesMeaningNotSet.end();
             if (!notSet)
             {
                 return true;
@@ -65,6 +66,7 @@ namespace ApprovalTests
 
     AICodingAgentReporter::Environment AICodingAgentReporter::systemEnvironment()
     {
-        return [](const std::string& name) { return SystemUtils::safeGetEnv(name.c_str()); };
+        return
+            [](const std::string& name) { return SystemUtils::safeGetEnv(name.c_str()); };
     }
 }

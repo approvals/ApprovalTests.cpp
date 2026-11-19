@@ -152,7 +152,7 @@ Agents are detected by these environment variables. Setting one of them to `0` o
 "GEMINI_CLI",             // Gemini CLI
 "OPENCODE"                // opencode
 ```
-<sup><a href='/ApprovalTests/reporters/AICodingAgentReporter.cpp#L52-L62' title='Snippet source file'>snippet source</a> | <a href='#snippet-supported_ai_coding_agent_env_vars' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/ApprovalTests/reporters/AICodingAgentReporter.cpp#L53-L63' title='Snippet source file'>snippet source</a> | <a href='#snippet-supported_ai_coding_agent_env_vars' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 If your agent is not detected, set `AI_AGENT=1` or `APPROVAL_TESTS_AGENT=1` in its environment.

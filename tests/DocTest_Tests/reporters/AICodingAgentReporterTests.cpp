@@ -43,12 +43,14 @@ TEST_CASE("AICodingAgentReporter treats false-like values as not set")
 {
     std::vector<std::string> values = {
         "", "0", "f", "F", "false", "FALSE", "False", "1", "true", "yes", "anything"};
-    Approvals::verifyAll(
-        "CLAUDECODE set to value =>", values, [](const std::string& value, std::ostream& os) {
-            os << "'" << value << "' => "
-               << yesOrNo(AICodingAgentReporter::isRunningUnderAICodingAgent(
-                      environmentOf({{"CLAUDECODE", value}})));
-        });
+    Approvals::verifyAll("CLAUDECODE set to value =>",
+                         values,
+                         [](const std::string& value, std::ostream& os) {
+                             os << "'" << value << "' => "
+                                << yesOrNo(
+                                       AICodingAgentReporter::isRunningUnderAICodingAgent(
+                                           environmentOf({{"CLAUDECODE", value}})));
+                         });
 }
 
 TEST_CASE("AICodingAgentReporter does nothing when no agent is running")
@@ -59,7 +61,8 @@ TEST_CASE("AICodingAgentReporter does nothing when no agent is running")
     CHECK_FALSE(fake->called);
 }
 
-TEST_CASE("AICodingAgentReporter reports and stops later reporters when an agent is running")
+TEST_CASE(
+    "AICodingAgentReporter reports and stops later reporters when an agent is running")
 {
     auto fake = std::make_shared<FakeReporter>(false);
     AICodingAgentReporter reporter(fake, environmentOf({{"CLAUDECODE", "1"}}));
