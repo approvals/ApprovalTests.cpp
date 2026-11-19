@@ -12,6 +12,7 @@
   * [Cross-platform](#cross-platform)
   * [Registering a default reporter](#registering-a-default-reporter)
   * [Front Loaded Reporters](#front-loaded-reporters)
+    * [AI Coding Agents](#ai-coding-agents)
     * [Blocking Reporters](#blocking-reporters)
   * [Miscellaneous Helper Reporters](#miscellaneous-helper-reporters)
     * [Auto-approving](#auto-approving)
@@ -131,6 +132,30 @@ Approvals::verify("text to be verified", Options(Windows::AraxisMergeReporter())
 ```
 <sup><a href='/examples/googletest_existing_main/GoogleTestApprovalsTests.cpp#L13-L16' title='Snippet source file'>snippet source</a> | <a href='#snippet-basic_approval_with_reporter' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+### AI Coding Agents
+
+When the tests are being run by an AI coding agent (such as Claude Code, Codex, Cursor or Gemini CLI), there is no point opening a graphical diff tool: nobody is watching it, and the agent can't read it. So by default, Approval Tests prints the differences to the console instead, using [AICodingAgentReporter](https://github.com/approvals/ApprovalTests.cpp/blob/master/ApprovalTests/reporters/AICodingAgentReporter.h). This comes before the CI check in the default front loaded reporter.
+
+Agents are detected by these environment variables. Setting one of them to `0` or `false` counts as not set:
+
+<!-- snippet: supported_ai_coding_agent_env_vars -->
+<a id='snippet-supported_ai_coding_agent_env_vars'></a>
+```cpp
+"AI_AGENT",               // generic opt-in
+"APPROVAL_TESTS_AGENT",   // generic opt-in
+"CLAUDECODE",             // Claude Code
+"CLAUDE_CODE_ENTRYPOINT", // Claude Code
+"CODEX_SANDBOX",          // OpenAI Codex CLI
+"CURSOR_AGENT",           // Cursor
+"CURSOR_TRACE_ID",        // Cursor
+"GEMINI_CLI",             // Gemini CLI
+"OPENCODE"                // opencode
+```
+<sup><a href='/ApprovalTests/reporters/AICodingAgentReporter.cpp#L52-L62' title='Snippet source file'>snippet source</a> | <a href='#snippet-supported_ai_coding_agent_env_vars' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+If your agent is not detected, set `AI_AGENT=1` or `APPROVAL_TESTS_AGENT=1` in its environment.
 
 ### Blocking Reporters
 

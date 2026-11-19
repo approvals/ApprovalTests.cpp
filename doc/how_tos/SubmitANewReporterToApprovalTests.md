@@ -130,7 +130,7 @@ APPROVAL_TESTS_REGISTER_REPORTER(Mac::TkDiffReporter);
 APPROVAL_TESTS_REGISTER_REPORTER(Mac::VisualStudioCodeReporter);
 APPROVAL_TESTS_REGISTER_REPORTER(Mac::CLionDiffReporter);
 ```
-<sup><a href='/ApprovalTests/reporters/ReporterFactory.cpp#L68-L79' title='Snippet source file'>snippet source</a> | <a href='#snippet-register_reporter_with_factory' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/ApprovalTests/reporters/ReporterFactory.cpp#L70-L81' title='Snippet source file'>snippet source</a> | <a href='#snippet-register_reporter_with_factory' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### Edit [tests/DocTest_Tests/reporters/CommandLineReporterTests.cpp](https://github.com/approvals/ApprovalTests.cpp/blob/master/tests/DocTest_Tests/reporters/CommandLineReporterTests.cpp)
