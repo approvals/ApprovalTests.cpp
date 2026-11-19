@@ -69,6 +69,8 @@ add_library(${PROJECT_NAME}
         namers/SubdirectoryDisposer.cpp
         namers/TemplatedCustomNamer.h
         namers/TemplatedCustomNamer.cpp
+        reporters/AICodingAgentReporter.h
+        reporters/AICodingAgentReporter.cpp
         reporters/AutoApproveIfMissingReporter.h
         reporters/AutoApproveIfMissingReporter.cpp
         reporters/AutoApproveReporter.h

@@ -77,6 +77,7 @@
 #include "ApprovalTests/integrations/ut/UTApprovals.h"
 #include "ApprovalTests/namers/HelpMessages.h"
 #include "ApprovalTests/namers/SeparateApprovedAndReceivedDirectoriesNamer.h"
+#include "ApprovalTests/reporters/AICodingAgentReporter.h"
 #include "ApprovalTests/reporters/AutoApproveIfMissingReporter.h"
 #include "ApprovalTests/reporters/BlockingReporter.h"
 #include "ApprovalTests/reporters/CIBuildOnlyReporter.h"

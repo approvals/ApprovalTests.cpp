@@ -1,0 +1,15 @@
+CLAUDECODE set to value =>
+
+
+'' => not agent
+'0' => not agent
+'f' => not agent
+'F' => not agent
+'false' => not agent
+'FALSE' => not agent
+'False' => not agent
+'1' => agent
+'true' => agent
+'yes' => agent
+'anything' => agent
+

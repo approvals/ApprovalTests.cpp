@@ -37,6 +37,7 @@ add_executable(${PROJECT_NAME}
         namers/DocTestNamerTests.cpp
         namers/NamerExamples.cpp
         namers/NamerTests.cpp
+        reporters/AICodingAgentReporterTests.cpp
         reporters/BlockingReporterTests.cpp
         reporters/CIBuildOnlyReporterTests.cpp
         reporters/CommandLineReporterTests.cpp

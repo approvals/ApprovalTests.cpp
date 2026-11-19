@@ -1,0 +1,14 @@
+Variable set to 1 =>
+
+
+AI_AGENT => agent
+APPROVAL_TESTS_AGENT => agent
+CLAUDECODE => agent
+CLAUDE_CODE_ENTRYPOINT => agent
+CODEX_SANDBOX => agent
+CURSOR_AGENT => agent
+CURSOR_TRACE_ID => agent
+GEMINI_CLI => agent
+OPENCODE => agent
+SOME_OTHER_VARIABLE => not agent
+

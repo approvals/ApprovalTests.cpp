@@ -1,5 +1,6 @@
 #include "ReporterFactory.h"
 
+#include "ApprovalTests/reporters/AICodingAgentReporter.h"
 #include "ApprovalTests/reporters/AutoApproveIfMissingReporter.h"
 #include "ApprovalTests/reporters/AutoApproveReporter.h"
 #include "ApprovalTests/reporters/BlockingReporter.h"
@@ -49,6 +50,7 @@ namespace ApprovalTests
     {
         Reporters map;
 
+        APPROVAL_TESTS_REGISTER_REPORTER(AICodingAgentReporter);
         APPROVAL_TESTS_REGISTER_REPORTER(AutoApproveIfMissingReporter);
         APPROVAL_TESTS_REGISTER_REPORTER(AutoApproveReporter);
         APPROVAL_TESTS_REGISTER_REPORTER(CIBuildOnlyReporter);

@@ -1,3 +1,4 @@
+AICodingAgentReporter
 AutoApproveIfMissingReporter
 AutoApproveReporter
 CIBuildOnlyReporter
