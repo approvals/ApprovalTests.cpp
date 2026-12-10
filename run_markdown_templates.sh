@@ -27,5 +27,9 @@ mise install "dotnet:MarkdownSnippets.Tool" || exit 1
 mise exec -- mdsnippets || exit 1
 
 echo "------------------------------------------"
+echo "Check the docs ReadTheDocs publishes:"
+mise exec -- uv run scripts/check_markdown_conversion.py || exit 1
+
+echo "------------------------------------------"
 echo "Custom Markdown linting:"
 ./fix_markdown.sh | grep -v cmake-build
