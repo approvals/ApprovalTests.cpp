@@ -13,8 +13,9 @@ jobs:
       - uses: actions/checkout@master
       - uses: jdx/mise-action@v5
         with:
-          # the formatters, plus what scripts/check_markdown_conversion.py needs
-          install_args: "pipx:clang-format dotnet:MarkdownSnippets.Tool uv pandoc"
+          # the formatters, plus what scripts/check_markdown_conversion.py needs.
+          # python is needed too: mise installs pipx:clang-format with the python in mise.toml
+          install_args: "python pipx:clang-format dotnet:MarkdownSnippets.Tool uv pandoc"
       - name: Reformat code
         run: ./scripts/reformat_code.sh
         shell: bash
