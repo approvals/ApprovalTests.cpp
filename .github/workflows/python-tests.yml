@@ -19,7 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.12"]
     runs-on: ${{ matrix.os }}
     # if: false # Disable the build temporarily
 
@@ -66,38 +65,16 @@ jobs:
         sudo apt-get install tree
         tree -d -L 2 .
 
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+    - uses: jdx/mise-action@v5
       with:
-        python-version: ${{ matrix.python-version }}
+        working_directory: ApprovalTests/ApprovalTests.cpp
+        # only the tools the Python tests need, not the formatters
+        install_args: "python uv pandoc"
 
-    - uses: r-lib/actions/setup-pandoc@v2
-      with:
-        pandoc-version: '2.9.2.1'
-
-    - name: Install dependencies
+    - name: Type hints, flake8, and tests in build/ and doc/sphinx
       run: |
         cd ApprovalTests/ApprovalTests.cpp
-        cd build
-        ./install_python_requirements.sh
-
-    - name: Check type hints
-      run: |
-        cd ApprovalTests/ApprovalTests.cpp
-        cd build      
-        python3 -m pip install types-PyYAML
-        ./check_type_hints.sh
-
-    - name: Lint with flake8
-      run: |
-        cd ApprovalTests/ApprovalTests.cpp
-        ./scripts/lint_python_with_flake8.sh
-
-    - name: Test build/ with pytest
-      run: |
-        cd ApprovalTests/ApprovalTests.cpp
-        cd build
-        ./run_tests.sh
+        ./scripts/build_and_test_python.sh
 
     - name: Publish Test Report
       uses: mikepenz/action-junit-report@v5
@@ -106,13 +83,7 @@ jobs:
         report_paths: '**/build/test-reports/*.xml'
         detailed_summary: true
 
-    - name: Test doc/sphinx with pytest
-      run: |
-        cd ApprovalTests/ApprovalTests.cpp
-        cd doc/sphinx/tests
-        python3 -m unittest discover -t ../.. --verbose
-
     - name: Check preparing a release works
       run: |
         cd ApprovalTests/ApprovalTests.cpp/build
-        cat automation_hack_all_yesses.txt | ./prepare_minor_release.py
+        cat automation_hack_all_yesses.txt | mise exec -- python ./prepare_minor_release.py

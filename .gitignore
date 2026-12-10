@@ -3,6 +3,7 @@ cmake-clang-*/
 cmake-gcc-*/
 build/releases
 build/venv
+.venv
 *.received.*
 .idea
 doc/html/

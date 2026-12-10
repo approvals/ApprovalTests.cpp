@@ -12,6 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@master
       - uses: jdx/mise-action@v5
+        with:
+          # only the formatters, not the Python test tools
+          install_args: "pipx:clang-format dotnet:MarkdownSnippets.Tool"
       - name: Reformat code
         run: ./scripts/reformat_code.sh
         shell: bash

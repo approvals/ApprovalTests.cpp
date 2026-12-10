@@ -5,3 +5,13 @@
 # Used by run_markdown_templates.sh.
 # New versions can break the ReadTheDocs conversion; see the maintenance note in run_markdown_templates.sh.
 "dotnet:MarkdownSnippets.Tool" = "latest"
+
+# Used by scripts/build_and_test_python.sh, locally and in the python-tests GitHub Action.
+python = "3.12"
+uv = "latest"
+# doc/sphinx tests need exactly this pandoc version
+pandoc = "2.9.2.1"
+
+[env]
+# mise creates this virtual environment and activates it in this repository
+_.python.venv = { path = ".venv", create = true }
