@@ -93,13 +93,11 @@ def fixup_generated_snippets(content):
     """
 
     # Remove lines like: <!-- snippet: verify_exception_message_example -->
+    # (pandoc would keep these as raw HTML blocks.)
+    # The empty <a id='snippet-...'></a> anchors and <!-- endSnippet --> comments are left in:
+    # pandoc drops them when it writes the .rst.
     content = re.sub(
         r"<!-- snippet: .* -->\n",
-        r"", content)
-
-    # Remove lines like: <a id='snippet-verify_exception_message_example'/></a>
-    content = re.sub(
-        r"<a id='snippet-.*'/></a>\n",
         r"", content)
 
     # Remove 'snippet source' links from all code snippets
@@ -112,7 +110,10 @@ def fixup_generated_snippets(content):
         r"\| <a href='#snippet-[^']+' title='Start of snippet'>anchor</a></sup>",
         '', content)
 
-    content = content.replace('<!-- endsnippet -->\n', '')
+    # Snippets from a URL have only a link titled 'anchor'
+    content = re.sub(
+        r"<sup><a href='([^']+)' title='Snippet source file'>anchor</a></sup>",
+        r"(See [snippet source](\1))", content)
 
     return content
 
@@ -124,6 +125,7 @@ def fixup_included_snippets(content):
     """
 
     #  Remove '<!-- include:' lines at the start of included snippet
+    # (pandoc would keep these as raw HTML blocks.)
     content = re.sub(
         r"\n\s*<!-- include:.*-->\n",
         '', content)
@@ -133,11 +135,6 @@ def fixup_included_snippets(content):
         # r"<sup><a href='([^']+)' title='File snippet `[^`]+` was extracted from'>snippet source</a> ",
         r"<sup><a href='([^']+)' title='File snippet was copied from'>snippet source</a></sup>",
         r"(See [snippet source](\1))", content)
-
-    #  Remove '<!-- end include:' lines at the end of included snippet
-    content = re.sub(
-        r"\n\s*<!-- end include:.*-->",
-        '', content)
 
     return content
 
