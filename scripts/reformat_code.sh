@@ -5,9 +5,8 @@ set -e
 set -o pipefail
 
 # Formats the code the way the GitHub Actions build does.
-# CI uses clang-format 9, which has no macOS build on PyPI.
-# clang-format 10 gives the same output on this code base, and uvx runs it without installing anything globally.
-CLANG_FORMAT=(uvx --from clang-format==10.0.1 clang-format)
+# mise.toml pins the clang-format version; see the comment there for why it isn't 9 like CI.
+CLANG_FORMAT=(mise exec -- clang-format)
 
 # Run from the project root, wherever this script is called from
 cd "$(dirname "$0")/.."

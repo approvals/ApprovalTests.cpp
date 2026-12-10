@@ -1,0 +1,4 @@
+[tools]
+# The GitHub Actions build formats with clang-format 9, which has no macOS build on PyPI.
+# clang-format 10 gives the same output on this code base.
+"pipx:clang-format" = "10.0.1"
