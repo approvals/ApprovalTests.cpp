@@ -5,13 +5,8 @@
 # ---------------------------------------------------
 # For info on mdsnippets, see https://github.com/SimonCropp/MarkdownSnippets
 
-# install dotnet SDK from http://go.microsoft.com/fwlink/?LinkID=798306&clcid=0x409
-# Then install MarkdownSnippets.Tool with
-#   dotnet tool install -g MarkdownSnippets.Tool
-# To update:
-#   dotnet tool update  -g MarkdownSnippets.Tool
-# To uninstall (e.g. to downgrade to a lower version)
-# dotnet tool uninstall -g MarkdownSnippets.Tool
+# mise.toml pins the MarkdownSnippets.Tool version, and mise installs it.
+# It needs the dotnet SDK: http://go.microsoft.com/fwlink/?LinkID=798306&clcid=0x409
 
 # Maintenance Note:
 #   Before updating the pinned version of MarkdownSnippets.Tool to a new
@@ -24,8 +19,12 @@
 #   broken formatting or hyperlinks in ReadTheDocs.
 #
 #   See https://github.com/approvals/ApprovalTests.cpp/blob/master/doc/BuildingDocumentation.md#top
-dotnet tool update  -g MarkdownSnippets.Tool || exit
-mdsnippets || exit 1
+if ! command -v mise > /dev/null ; then
+  echo "mise is not installed"
+  exit 0
+fi
+mise install "dotnet:MarkdownSnippets.Tool" || exit 1
+mise exec -- mdsnippets || exit 1
 
 echo "------------------------------------------"
 echo "Custom Markdown linting:"

@@ -11,16 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@master
-      - uses: DoozyX/clang-format-lint-action@v0.20
-        with:
-          source: '.'
-          exclude: './third_party'
-          inplace: True
-          clangFormatVersion: 9
+      - uses: jdx/mise-action@v5
+      - name: Reformat code
+        run: ./scripts/reformat_code.sh
+        shell: bash
       - name: Run MarkdownSnippets
-        run: |
-          dotnet tool install --global MarkdownSnippets.Tool
-          ./run_markdown_templates.sh
+        run: ./run_markdown_templates.sh
         shell: bash
       - uses: EndBug/add-and-commit@v9
         with:
