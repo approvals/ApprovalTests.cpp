@@ -5,7 +5,7 @@ set -e
 set -o pipefail
 
 # Formats the code the way the GitHub Actions build does.
-# mise.toml pins the clang-format version; see the comment there for why it isn't 9 like CI.
+# mise.toml sets the clang-format version, so local runs and CI match.
 if ! command -v mise > /dev/null ; then
   echo "mise is not installed"
   exit 0

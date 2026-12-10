@@ -1,8 +1,7 @@
 [tools]
-# The GitHub Actions build formats with clang-format 9, which has no macOS build on PyPI.
-# clang-format 10 gives the same output on this code base.
+# Used by scripts/reformat_code.sh, locally and in the GitHub Actions build.
 "pipx:clang-format" = "latest"
 
 # Used by run_markdown_templates.sh.
-# Before changing this version, read the maintenance note in run_markdown_templates.sh.
+# New versions can break the ReadTheDocs conversion; see the maintenance note in run_markdown_templates.sh.
 "dotnet:MarkdownSnippets.Tool" = "latest"

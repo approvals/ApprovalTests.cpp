@@ -5,7 +5,7 @@
 # ---------------------------------------------------
 # For info on mdsnippets, see https://github.com/SimonCropp/MarkdownSnippets
 
-# mise.toml pins the MarkdownSnippets.Tool version, and mise installs it.
+# mise.toml sets the MarkdownSnippets.Tool version, and mise installs it.
 # It needs the dotnet SDK: http://go.microsoft.com/fwlink/?LinkID=798306&clcid=0x409
 
 # Maintenance Note:
