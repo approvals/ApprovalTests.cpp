@@ -49,3 +49,26 @@ You will need:
 * The [GitHub CLI](https://cli.github.com), logged in with `gh auth login`
 * Write permission to [claremacrae/conan-center-index](https://github.com/claremacrae/conan-center-index), the fork that the pull request comes from
 * To have signed the [Conan contributor license agreement](https://cla-assistant.io/conan-io/conan-center-index)
+
+## How to add a new release to vcpkg
+
+The `deploy_*_release.py` scripts do this for you, after the Conan step.
+
+To do it separately, for example if that step was skipped or failed, run:
+
+```bash
+cd build
+./publish_to_vcpkg.py
+```
+
+It adds the version in [version.ini](/build/version.ini) to [our port in vcpkg](https://github.com/microsoft/vcpkg/tree/master/ports/approval-tests-cpp), tests it with the latest vcpkg, and shows you the pull request.
+Nothing is submitted unless you answer `y`.
+vcpkg's maintainers then review and merge the pull request.
+
+You will need:
+
+* [mise](https://mise.jdx.dev), which provides Python
+* A C++ compiler (the script downloads vcpkg itself)
+* The [GitHub CLI](https://cli.github.com), logged in with `gh auth login`
+* Write permission to [isidore/vcpkg](https://github.com/isidore/vcpkg), the fork that the pull request comes from
+* To have signed the [Microsoft contributor license agreement](https://cla.microsoft.com)
