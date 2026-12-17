@@ -1,7 +1,7 @@
 #!/bin/bash
 # Create a commit message: <risk char> <intention char> <message>
 #
-# Usage: create-commit-message.sh RISK INTENTION MESSAGE
+# Usage: create_commit_message.sh RISK INTENTION MESSAGE
 # See InternalDocuments/commit_notation.md for the names.
 set -e
 
