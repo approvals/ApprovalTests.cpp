@@ -1,23 +1,21 @@
 import hashlib
-import json
 import os
 import tempfile
-import urllib.request
 from typing import List
 
 import yaml
 
 from scripts.github_checks import GitHubChecks
+from scripts.package_repository import PackageRepository
 from scripts.project_details import ProjectDetails
-from scripts.utilities import assert_step, optional_action, read_file, read_url, run, run_and_capture, use_directory, \
-    write_file
+from scripts.utilities import assert_step, calculate_url_sha, optional_action, read_file, read_url, run, \
+    run_and_capture, use_directory, write_file
 from scripts.version import Version
 
 CONAN_CENTER_REPO = 'conan-io/conan-center-index'
 
 # Conan Center only takes pull requests from forks. Whoever publishes needs write permission to this one.
-FORK_OWNER = 'claremacrae'
-FORK_REPO = f'{FORK_OWNER}/conan-center-index'
+CONAN_CENTER = PackageRepository(CONAN_CENTER_REPO, fork_owner='claremacrae')
 
 
 class ConanRecipe:
@@ -48,12 +46,8 @@ class ConanRecipe:
         return ConanRecipe.insert_at_top_of_section(conandata_yml, 'sources', entry)
 
     @staticmethod
-    def get_single_header_name(project_details: ProjectDetails, version: Version) -> str:
-        return f'{project_details.library_folder_name}.{version.get_version_text()}.hpp'
-
-    @staticmethod
     def get_single_header_url(project_details: ProjectDetails, version: Version) -> str:
-        header = ConanRecipe.get_single_header_name(project_details, version)
+        header = project_details.get_single_header_name(version)
         return f'{project_details.github_project_url}/releases/download/{version.get_version_text()}/{header}'
 
     @staticmethod
@@ -94,12 +88,10 @@ Only adds the new version to `config.yml` and `conandata.yml`.
 
     @staticmethod
     def get_create_command(project_details: ProjectDetails, version: Version) -> List[str]:
-        return ['gh', 'pr', 'create',
-                '--repo', CONAN_CENTER_REPO,
-                '--base', 'master',
-                '--head', f'{FORK_OWNER}:{ConanPullRequest.get_branch_name(project_details, version)}',
-                '--title', ConanPullRequest.get_title(project_details, version),
-                '--body', ConanPullRequest.get_description(project_details, version)]
+        return CONAN_CENTER.get_create_pull_request_command(
+            ConanPullRequest.get_branch_name(project_details, version),
+            ConanPullRequest.get_title(project_details, version),
+            ConanPullRequest.get_description(project_details, version))
 
 
 class PublishToConan:
@@ -115,16 +107,17 @@ class PublishToConan:
         if version_text in PublishToConan.get_published_versions(self.project_details):
             print(f'{version_text} is already in Conan Center')
             return
-        open_pull_requests = self.get_open_pull_requests()
+        open_pull_requests = CONAN_CENTER.get_open_pull_requests(
+            self.project_details.conan_directory_name, version_text)
         if open_pull_requests:
             print(f'{version_text} is already waiting to be merged: {open_pull_requests}')
             return
         GitHubChecks.check_release_published(self.project_details.github_repo, self.version.get_version_text(),
-                                             ConanRecipe.get_single_header_name(self.project_details, self.version))
+                                             self.project_details.get_single_header_name(self.version))
 
         with tempfile.TemporaryDirectory() as directory:
             conan_repo_dir = os.path.join(directory, 'conan-center-index')
-            PublishToConan.clone_recipe(conan_repo_dir, self.recipe_dir)
+            CONAN_CENTER.clone(conan_repo_dir, [self.recipe_dir])
             with use_directory(conan_repo_dir):
                 self.update_recipe()
                 self.commit_recipe()
@@ -139,39 +132,18 @@ class PublishToConan:
                         f'{project_details.conan_directory_name}/config.yml')
         return list(yaml.safe_load(text)['versions'].keys())
 
-    def get_open_pull_requests(self) -> List[str]:
-        # Anyone can add a new version, so look for pull requests from everybody
-        version_text = self.version.get_version_text_without_v()
-        output = run_and_capture(['gh', 'pr', 'list', '--repo', CONAN_CENTER_REPO, '--state', 'open',
-                                  '--search', f'{self.project_details.conan_directory_name} in:title',
-                                  '--json', 'title,url'])
-        return [pull_request['url'] for pull_request in json.loads(output) if version_text in pull_request['title']]
-
-    @staticmethod
-    def clone_recipe(conan_repo_dir: str, recipe_dir: str) -> None:
-        # Conan Center has thousands of recipes, so only download ours
-        run_and_capture(['git', 'clone', '--depth', '1', '--filter=blob:none', '--sparse',
-                         f'https://github.com/{CONAN_CENTER_REPO}.git', conan_repo_dir])
-        with use_directory(conan_repo_dir):
-            run_and_capture(['git', 'sparse-checkout', 'set', recipe_dir])
-
     def update_recipe(self) -> None:
         config_yml = f'{self.recipe_dir}/config.yml'
         write_file(config_yml, ConanRecipe.add_to_config_yml(read_file(config_yml), self.version))
 
         # Hash the published files, as those are what Conan will download
-        single_header_sha = PublishToConan.calculate_url_sha256(
-            ConanRecipe.get_single_header_url(self.project_details, self.version))
-        licence_sha = PublishToConan.calculate_url_sha256(
-            ConanRecipe.get_licence_url(self.project_details, self.version))
+        single_header_sha = calculate_url_sha(
+            ConanRecipe.get_single_header_url(self.project_details, self.version), hashlib.sha256)
+        licence_sha = calculate_url_sha(
+            ConanRecipe.get_licence_url(self.project_details, self.version), hashlib.sha256)
         conandata_yml = f'{self.recipe_dir}/all/conandata.yml'
         write_file(conandata_yml, ConanRecipe.add_to_conandata_yml(
             read_file(conandata_yml), self.project_details, self.version, single_header_sha, licence_sha))
-
-    @staticmethod
-    def calculate_url_sha256(url: str) -> str:
-        with urllib.request.urlopen(url) as response:
-            return hashlib.sha256(response.read()).hexdigest()
 
     def commit_recipe(self) -> None:
         run_and_capture(['git', 'switch', '--create', self.branch])
@@ -192,8 +164,5 @@ class PublishToConan:
         print(ConanPullRequest.get_description(self.project_details, self.version))
 
     def submit_pull_request(self) -> None:
-        # The fork must have the commit we branched from, as our clone doesn't have the history to push
-        run_and_capture(['gh', 'repo', 'sync', FORK_REPO, '--branch', 'master'])
-        run_and_capture(['git', '-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
-                         'push', f'https://github.com/{FORK_REPO}.git', self.branch])
+        CONAN_CENTER.push_to_fork(self.branch)
         print(run_and_capture(ConanPullRequest.get_create_command(self.project_details, self.version)))

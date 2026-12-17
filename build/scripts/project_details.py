@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from scripts.version import Version
+
 
 @dataclass
 class ProjectDetails:
@@ -27,3 +29,6 @@ class ProjectDetails:
     @property
     def github_project_url(self) -> str:
         return f"https://github.com/{self.github_repo}"
+
+    def get_single_header_name(self, version: Version) -> str:
+        return f"{self.library_folder_name}.{version.get_version_text()}.hpp"

@@ -100,6 +100,11 @@ def calculate_sha(file_name: str, hashing_algorithm: Callable) -> str:
         return readable_hash
 
 
+def calculate_url_sha(url: str, hashing_algorithm: Callable) -> str:
+    with urllib.request.urlopen(url) as response:
+        return hashing_algorithm(response.read()).hexdigest()
+
+
 # condition should be an Expression
 def assert_step(condition: bool, message:str = "") -> None:
     assert condition, message
