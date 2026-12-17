@@ -38,17 +38,6 @@ jobs:
         repository: approvals/ApprovalTests.cpp.StarterProject
         path: ApprovalTests/ApprovalTests.cpp.StarterProject
 
-    - name: Check out llewellyn's fork of vcpkg
-      uses: actions/checkout@v4
-      with:
-        repository: isidore/vcpkg
-        path: ApprovalTests/vcpkg
-   
-    - name: Add upstream remote to vcpkg, for testing dummy release
-      run: |
-        cd ApprovalTests/vcpkg
-        git remote add upstream https://github.com/microsoft/vcpkg.git
-         
     - name: print dir
       run: |
         sudo apt-get install tree
