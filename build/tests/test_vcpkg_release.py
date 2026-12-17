@@ -2,48 +2,50 @@ import unittest
 
 from approvaltests.approvals import verify
 
-from scripts.vcpkg_release import PrepareVcpkgRelease, DeployVcpkgRelease
-from scripts.vcpkg_release_details import VcpkgReleaseDetails
 from scripts.project_details import ProjectDetails
+from scripts.vcpkg_release import PublishToVcpkg, VcpkgPort, VcpkgPullRequest
 from scripts.version import Version
-from tests.helpers import set_home_directory
 
 
 class TestVcpkgRelease(unittest.TestCase):
-    def disable_test_entry_point_for_sync_vcpkg(self) -> None:
-        set_home_directory()
-        # PrepareVcpkgRelease.reset_and_clean_vcpkg_repo()
-
     def test_vcpkg_json(self) -> None:
-        text = PrepareVcpkgRelease.create_vcpkg_vcpkg_json_text(Version(1, 2, 3))
-        verify(text)
+        text = '''{
+  "name": "approval-tests-cpp",
+  "version": "1.2.2",
+  "port-version": 1,
+  "license": "Apache-2.0"
+}
+'''
+        verify(VcpkgPort.update_vcpkg_json(text, Version(1, 2, 3)))
 
     def test_portfile_cmake(self) -> None:
-        text = PrepareVcpkgRelease.create_portfile_cmake_text(Version(1, 2, 3),
-                                                                  "single_header_sha",
-                                                                  "licence_sha")
-        verify(text)
+        text = '''vcpkg_download_distfile(single_header
+    URLS "https://example.com/v.${VERSION}/ApprovalTests.v.${VERSION}.hpp"
+    FILENAME "ApprovalTests.v.${VERSION}.hpp"
+    SHA512 0123abc
+)
 
-    def test_vcpkg_approvaltests_dir(self) -> None:
-        set_home_directory()
-        vcpkg_release_details = VcpkgReleaseDetails(ProjectDetails())
-        self.assertTrue(vcpkg_release_details.vcpkg_approvaltests_dir.endswith('approval-tests-cpp'))
+vcpkg_download_distfile(license_file
+    URLS "https://example.com/v.${VERSION}/LICENSE"
+    FILENAME "ApprovalTestsLicense.v.${VERSION}"
+    SHA512 4567def
+)
 
-    def test_can_find_vcpkg_repo(self) -> None:
-        set_home_directory()
-        # Validate that function does not throw exception.
-        # Will fail if person running test has not cloned vcpkg-center-index
-        directory = VcpkgReleaseDetails.get_vcpkg_repo_directory()
-        print(directory)
+vcpkg_install_copyright(FILE_LIST "${license_file}")
+'''
+        verify(VcpkgPort.update_portfile_cmake(text, Version(1, 2, 3), lambda url: f'<sha512 of {url}>'))
 
-    def test_vcpkg_version_number(self) -> None:
-        releases = PrepareVcpkgRelease.get_accepted_approval_releases(ProjectDetails())
-        #print(f'Release: {releases}')
-        self.assertIn('10.9.1', releases)
+    def test_unexpected_vcpkg_json_is_not_edited(self) -> None:
+        with self.assertRaises(AssertionError):
+            VcpkgPort.update_vcpkg_json('{"version-date": "2026-12-17"}', Version(1, 2, 3))
 
-    def test_get_new_branch_name(self) -> None:
-        self.assertEqual('approval-tests-cpp.1.2.3',
-                         PrepareVcpkgRelease.get_new_branch_name(ProjectDetails(), Version(1, 2, 3)))
+    def test_unexpected_portfile_is_not_edited(self) -> None:
+        with self.assertRaises(AssertionError):
+            VcpkgPort.update_portfile_cmake('vcpkg_from_github(REPO a/b SHA512 0123abc)', Version(1, 2, 3),
+                                            lambda url: 'sha512')
 
+    def test_create_pull_request_command(self) -> None:
+        verify("\n".join(VcpkgPullRequest.get_create_command(ProjectDetails(), Version(1, 2, 3))))
 
-
+    def test_get_published_versions(self) -> None:
+        self.assertIn('10.9.1', PublishToVcpkg.get_published_versions(ProjectDetails()))

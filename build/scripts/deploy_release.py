@@ -8,7 +8,7 @@ from scripts.github_checks import GitHubChecks
 from scripts.release_details import ReleaseDetails
 from scripts.starter_project_release import DeployStarterProjectRelease
 from scripts.utilities import check_step, run, run_and_capture, use_directory
-from scripts.vcpkg_release import DeployVcpkgRelease
+from scripts.vcpkg_release import PublishToVcpkg
 
 
 class DeployRelease:
@@ -53,12 +53,16 @@ class DeployRelease:
         if self.details.project_details.update_conan:
             PublishToConan(self.details.project_details, self.details.new_version).publish()
 
+    def publish_to_vcpkg(self) -> None:
+        if self.details.project_details.update_vcpkg:
+            PublishToVcpkg(self.details.project_details, self.details.new_version).publish()
+
     def push_everything_live(self) -> None:
         self.publish_main_project()
         self.upload_release_to_github()
         DeployStarterProjectRelease.publish_starter_project(self.details)
         self.publish_to_conan()
-        # DeployVcpkgRelease.test_vcpkg_and_create_pr(self.details)
+        self.publish_to_vcpkg()
         self.publish_on_reddit_optionally()
 
 

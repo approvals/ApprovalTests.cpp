@@ -1,0 +1,21 @@
+gh
+pr
+create
+--repo
+microsoft/vcpkg
+--base
+master
+--head
+isidore:approval-tests-cpp.1.2.3
+--title
+[approval-tests-cpp] Update to 1.2.3
+--body
+Updates to the [1.2.3 release](https://github.com/approvals/ApprovalTests.cpp/releases/tag/v.1.2.3).
+
+- [x] Changes comply with the [maintainer guide](https://github.com/microsoft/vcpkg-docs/blob/main/vcpkg/contributing/maintainer-guide.md).
+- [x] SHA512s are updated for each updated download.
+- [x] The "supports" clause reflects platforms that may be fixed by this new version, or no changes were necessary.
+- [x] Any fixed [CI baseline](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.baseline.txt) and [CI feature baseline](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.feature.baseline.txt) entries are removed from that file, or no entries needed to be changed.
+- [x] All patch files in the port are applied and succeed.
+- [x] The version database is fixed by rerunning `./vcpkg x-add-version --all` and committing the result.
+- [x] Exactly one version is added in each modified versions file.

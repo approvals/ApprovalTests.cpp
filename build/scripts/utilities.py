@@ -1,6 +1,5 @@
 import os
 import subprocess
-import hashlib
 import urllib.request, urllib.error
 
 from typing import Callable, List, Any
@@ -82,22 +81,6 @@ def replace_text_in_file(file_name: str, old_text: str, new_text: str) -> None:
     text = read_file(file_name)
     text = text.replace(old_text, new_text)
     write_file(file_name, text)
-
-
-def calculate_sha256(file_name: str) -> str:
-    return calculate_sha(file_name, hashlib.sha256)
-
-
-def calculate_sha512(file_name: str) -> str:
-    return calculate_sha(file_name, hashlib.sha512)
-
-
-def calculate_sha(file_name: str, hashing_algorithm: Callable) -> str:
-    with open(file_name, "rb") as f:
-        bytes = f.read()  # read entire file as bytes
-        readable_hash = hashing_algorithm(bytes).hexdigest()
-        # print(readable_hash)
-        return readable_hash
 
 
 def calculate_url_sha(url: str, hashing_algorithm: Callable) -> str:
