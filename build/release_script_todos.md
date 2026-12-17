@@ -16,14 +16,6 @@
 
 * [ ] Upgrade DeployRelease to use GitPython instead of the git command line
 
-* [ ] Clean up experimental Conan release that's not pushed
-
-  * If we had previously created the branch for this release version, and then
-  changes were pushed to conan master, we will get an error about the
-  branch already existing, but pointing to a different change.
-  This only occurs if an experimental run of the release process was done.
-  The workaround in this case is to set accepted = False in create_pull_request() in conan_release.py
-
 * [ ] Add CI step to check this prepare process works on every push
 
 * [ ] Automate the creation of release on GitHub (uploading the header, pasting in text)
