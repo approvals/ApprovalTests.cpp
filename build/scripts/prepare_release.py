@@ -5,7 +5,6 @@ from typing import Callable
 from git import Repo
 
 from scripts.code_generation import CppGeneration
-from scripts.conan_release import PrepareConanRelease
 from scripts.deploy_release import DeployRelease
 from scripts.documentation_release import PrepareDocumentationRelease
 from scripts.git_utilities import GitUtilities
@@ -82,7 +81,6 @@ class PrepareRelease:
         check_step_with_revert("you are happy with the changes?", do_nothing)
 
     def prepare_everything(self) -> None:
-        # PrepareConanRelease.check_preconditions(self.details)
         # PrepareVcpkgRelease.check_preconditions(self.details)
         self.check_pre_conditions_for_publish()
 
@@ -91,7 +89,6 @@ class PrepareRelease:
         PrepareStarterProjectRelease.update_starter_project(self.details)
         PrepareStarterProjectRelease.check_starter_project_builds(self.details)
 
-        # PrepareConanRelease.prepare_release(self.details)
         # PrepareVcpkgRelease.prepare_release(self.details)
 
         PrepareDocumentationRelease.prepare_documentation(self.details)

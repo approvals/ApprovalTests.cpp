@@ -1,0 +1,25 @@
+gh
+pr
+create
+--repo
+conan-io/conan-center-index
+--base
+master
+--head
+claremacrae:approvaltests.cpp.1.2.3
+--title
+approvaltests.cpp: add version 1.2.3
+--body
+### Summary
+Changes to recipe:  **approvaltests.cpp/1.2.3**
+
+#### Motivation
+Make the [1.2.3 release](https://github.com/approvals/ApprovalTests.cpp/releases/tag/v.1.2.3) available in Conan Center.
+
+#### Details
+Only adds the new version to `config.yml` and `conandata.yml`.
+
+---
+- [x] Read the [contributing guidelines](https://github.com/conan-io/conan-center-index/blob/master/CONTRIBUTING.md)
+- [x] Checked that this PR is not a duplicate: [list of PRs by recipe](https://github.com/conan-io/conan-center-index/discussions/24240)
+- [x] Tested locally with at least one configuration using a recent version of Conan

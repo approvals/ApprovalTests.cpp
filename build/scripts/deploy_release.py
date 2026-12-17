@@ -2,7 +2,7 @@ from typing import List
 
 from git import Repo
 
-from scripts.conan_release import DeployConanRelease
+from scripts.conan_release import PublishToConan
 from scripts.git_utilities import GitUtilities
 from scripts.github_checks import GitHubChecks
 from scripts.release_details import ReleaseDetails
@@ -49,12 +49,15 @@ class DeployRelease:
         run(["open", "https://www.reddit.com/r/cpp/"])
         check_step("if you want to announce this on Reddit r/cpp")
 
-    def push_everything_live(self, start_at_conan: bool = False) -> None:
-        if not start_at_conan:
-            self.publish_main_project()
-            self.upload_release_to_github()
-            DeployStarterProjectRelease.publish_starter_project(self.details)
-        # DeployConanRelease.test_conan_and_create_pr(self.details)
+    def publish_to_conan(self) -> None:
+        if self.details.project_details.update_conan:
+            PublishToConan(self.details.project_details, self.details.new_version).publish()
+
+    def push_everything_live(self) -> None:
+        self.publish_main_project()
+        self.upload_release_to_github()
+        DeployStarterProjectRelease.publish_starter_project(self.details)
+        self.publish_to_conan()
         # DeployVcpkgRelease.test_vcpkg_and_create_pr(self.details)
         self.publish_on_reddit_optionally()
 
