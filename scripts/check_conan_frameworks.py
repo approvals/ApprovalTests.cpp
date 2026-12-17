@@ -10,7 +10,7 @@ is no approved file, then pass when there is one. It tries the newest version of
 then older versions until one works.
 
 It writes the results to InternalDocuments/conan_frameworks.include.md, which mdsnippets includes in
-InternalDocuments/conan.check.md. Run it from anywhere, then update the docs:
+InternalDocuments/conan_check.md. Run it from anywhere, then update the docs:
     mise exec -- uv run scripts/check_conan_frameworks.py
     ./run_markdown_templates.sh
 
