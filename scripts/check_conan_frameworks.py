@@ -10,9 +10,9 @@ is no approved file, then pass when there is one. It tries the newest version of
 then older versions until one works.
 
 It writes the results to InternalDocuments/conan_frameworks.include.md, which mdsnippets includes in
-InternalDocuments/conan_check.md. Run it from anywhere, then update the docs:
+InternalDocuments/conan_check.md. Then it runs run_markdown_templates.sh to update the docs.
+Run it from anywhere:
     mise exec -- uv run scripts/check_conan_frameworks.py
-    ./run_markdown_templates.sh
 
 It needs CMake, a C++ compiler and a network connection, and takes a few minutes.
 """
@@ -28,7 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-OUTPUT = Path(__file__).resolve().parent.parent / 'InternalDocuments' / 'conan_frameworks.include.md'
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = ROOT / 'InternalDocuments' / 'conan_frameworks.include.md'
 MAX_VERSIONS_TO_TRY = 5
 
 VERIFY = '''{
@@ -206,16 +207,17 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as temp:
         conan = Conan(Path(temp).resolve())
         approvals_version = conan.get_versions('approvaltests.cpp')[0]
-        rows = [f'| {framework.name} | {check(conan, framework, approvals_version)} |' for framework in FRAMEWORKS]
+        rows = [f'| {framework.name} | {approvals_version} | {conan.version} '
+                f'| {check(conan, framework, approvals_version)} |' for framework in FRAMEWORKS]
 
     system = {'Darwin': 'macOS'}.get(platform.system(), platform.system())
-    table = '\n'.join(['| Framework Name | Status |', '| --- | --- |', *rows])
+    table = '\n'.join(['| Framework Name | ApprovalTests.cpp | Conan | Status |', '| --- | --- | --- | --- |', *rows])
     OUTPUT.write_text(f'''{table}
 
-Checked on {datetime.date.today()} on {system}, with Conan {conan.version}.
-It used `approvaltests.cpp/{approvals_version}`, the newest version on Conan Center.
+Checked on {datetime.date.today()} on {system}, with the newest ApprovalTests.cpp on Conan Center.
 ''', encoding='utf-8')
-    print(f'\n{OUTPUT.read_text(encoding="utf-8")}\nWrote {OUTPUT}')
+    subprocess.run([str(ROOT / 'run_markdown_templates.sh')], cwd=ROOT, check=True)
+    print(f'\n{OUTPUT.read_text(encoding="utf-8")}\nWrote {OUTPUT} and updated the docs')
 
 
 if __name__ == '__main__':
