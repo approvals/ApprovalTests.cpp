@@ -24,6 +24,8 @@ class PackageRepository:
         run_and_capture(['git', 'clone', '--depth', '1', '--filter=blob:none', '--sparse',
                          f'https://github.com/{self.repo}.git', directory])
         with use_directory(directory):
+            # Before Git 2.37, cone mode isn't the default, and the files in the top folder would be removed
+            run_and_capture(['git', 'sparse-checkout', 'init', '--cone'])
             run_and_capture(['git', 'sparse-checkout', 'set'] + folders)
 
     def push_to_fork(self, branch: str) -> None:
