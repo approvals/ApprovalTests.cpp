@@ -10,15 +10,16 @@ https://github.com/claremacrae/ApprovalTests.cpp.CMakeSamples
 <!-- include: conan_frameworks. path: /InternalDocuments/conan_frameworks.include.md -->
 | Framework Name | ApprovalTests.cpp | Conan | Status |
 | --- | --- | --- | --- |
-| Catch2 v2 | 10.13.0 | 2.35.0 | ✅ Works with `catch2/2.13.10`. |
-| Catch2 v3 | 10.13.0 | 2.35.0 | ✅ Works with `catch2/3.16.1` (link `Catch2::Catch2WithMain`). |
-| Google Test | 10.13.0 | 2.35.0 | ✅ Works with `gtest/1.18.0`. |
-| doctest | 10.13.0 | 2.35.0 | ✅ Works with `doctest/2.5.3`. |
-| CppUTest | 10.13.0 | 2.35.0 | ✅ Works with `cpputest/4.0`. |
-| Boost.Test | 10.13.0 | 2.35.0 | ✅ Works with `boost/1.91.0` (header-only). |
-| \[Boost\].UT | 10.13.0 | 2.35.0 | ⚠️ Works with `boost-ext-ut/2.0.1`. `boost-ext-ut/2.3.1` does not compile. `boost-ext-ut/2.1.0` does not compile. |
+| Catch2 v2 | 10.14.0 | 2.35.0 | ✅ Works with `catch2/2.13.10`. |
+| Catch2 v3 | 10.14.0 | 2.35.0 | ✅ Works with `catch2/3.16.1` (link `Catch2::Catch2WithMain`). |
+| Google Test | 10.14.0 | 2.35.0 | ✅ Works with `gtest/1.18.0`. |
+| doctest | 10.14.0 | 2.35.0 | ✅ Works with `doctest/2.5.3`. |
+| CppUTest | 10.14.0 | 2.35.0 | ✅ Works with `cpputest/4.0`. |
+| Boost.Test | 10.14.0 | 2.35.0 | ✅ Works with `boost/1.91.0` (header-only). |
+| \[Boost\].UT | 10.14.0 | 2.35.0 | ✅ Works with `boost-ext-ut/2.3.1`. |
 
-Checked on 2026-12-17 on macOS, with the newest ApprovalTests.cpp on Conan Center.<!-- endInclude -->
+Checked on 2026-12-18 on macOS.
+ApprovalTests.cpp 10.14.0 is the version in build/version.ini, built locally from the Conan Center recipe, as Conan Center does not have it yet.<!-- endInclude -->
 
 [scripts/check_conan_frameworks.py](/scripts/check_conan_frameworks.py) creates this table.
 To update it, and this page, run:
@@ -30,7 +31,7 @@ mise exec -- uv run scripts/check_conan_frameworks.py
 For each framework, the script builds one small test, checks that it fails without an approved file, then checks that it passes with one.
 It has only been run on macOS, not Linux or Windows.
 
-The v.10.14.0 header does compile and pass with `boost-ext-ut` 2.1.0 and 2.3.1, so publishing it should fix \[Boost\].UT.
+With 10.13.0, the version on Conan Center until 10.14.0 is merged there, \[Boost\].UT only works with `boost-ext-ut/2.0.1`.
 See [#248](https://github.com/approvals/ApprovalTests.cpp/issues/248).
 
 ## What the CMakeSamples repo needs
@@ -59,7 +60,7 @@ Add one Conan 2 sample for each framework:
 - [ ] doctest
 - [ ] CppUTest
 - [ ] Boost.Test
-- [ ] \[Boost\].UT (pin `boost-ext-ut/2.0.1` until Conan Center has v.10.14.0)
+- [ ] \[Boost\].UT (needs 10.14.0 or later, or pin `boost-ext-ut/2.0.1`)
 
 ### Get CI running again
 

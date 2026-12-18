@@ -1,9 +1,13 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = []
+# dependencies = ["pyyaml"]
 # ///
 """
-Checks that ApprovalTests.cpp from Conan Center works with each test framework from Conan Center.
+Checks that the current ApprovalTests.cpp release works through Conan with each test framework from Conan Center.
+
+It tests the version in build/version.ini. If Conan Center does not have that version yet, it adds
+it to a local copy of the Conan Center recipe and builds the package, the same way the release
+script does before it opens the pull request.
 
 For each framework, this builds one small test with Conan 2 and CMake. The test must fail when there
 is no approved file, then pass when there is one. It tries the newest version of the framework first,
@@ -29,6 +33,12 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'build'))
+from scripts.conan_release import CONAN_CENTER, PublishToConan  # noqa: E402
+from scripts.project_details import ProjectDetails  # noqa: E402
+from scripts.utilities import use_directory  # noqa: E402
+from scripts.version import Version  # noqa: E402
+
 OUTPUT = ROOT / 'InternalDocuments' / 'conan_frameworks.include.md'
 MAX_VERSIONS_TO_TRY = 5
 
@@ -123,6 +133,16 @@ class Conan:
             sys.exit(f'Conan Center has no versions of {package} {major_version}')
         return sorted(versions, key=lambda version: [int(n) for n in version.split('.')], reverse=True)
 
+    def create_from_recipe(self, version: Version, directory: Path) -> None:
+        """Adds the version to a local copy of the Conan Center recipe, and builds it into the Conan cache"""
+        publisher = PublishToConan(ProjectDetails(), version)
+        conan_repo_dir = directory / 'conan-center-index'
+        CONAN_CENTER.clone(str(conan_repo_dir), [publisher.recipe_dir])
+        with use_directory(str(conan_repo_dir)):
+            publisher.update_recipe()
+        self.capture('create', str(conan_repo_dir / publisher.recipe_dir / 'all'), '--build=missing',
+                     f'--version={version.get_version_text_without_v()}')
+
 
 def write_project(directory: Path, framework: Framework, version: str, approvals_version: str) -> None:
     options = f'\n[options]\n{framework.options}\n' if framework.options else ''
@@ -206,7 +226,13 @@ def check(conan: Conan, framework: Framework, approvals_version: str) -> str:
 def main() -> None:
     with tempfile.TemporaryDirectory() as temp:
         conan = Conan(Path(temp).resolve())
-        approvals_version = conan.get_versions('approvaltests.cpp')[0]
+        version = Version.read(str(ROOT / 'build'))
+        approvals_version = version.get_version_text_without_v()
+        source = 'from Conan Center'
+        if approvals_version not in conan.get_versions('approvaltests.cpp'):
+            print(f'Conan Center does not have {approvals_version} yet, so building it from its recipe', flush=True)
+            conan.create_from_recipe(version, Path(temp).resolve())
+            source = 'built locally from the Conan Center recipe, as Conan Center does not have it yet'
         rows = [f'| {framework.name} | {approvals_version} | {conan.version} '
                 f'| {check(conan, framework, approvals_version)} |' for framework in FRAMEWORKS]
 
@@ -214,7 +240,8 @@ def main() -> None:
     table = '\n'.join(['| Framework Name | ApprovalTests.cpp | Conan | Status |', '| --- | --- | --- | --- |', *rows])
     OUTPUT.write_text(f'''{table}
 
-Checked on {datetime.date.today()} on {system}, with the newest ApprovalTests.cpp on Conan Center.
+Checked on {datetime.date.today()} on {system}.
+ApprovalTests.cpp {approvals_version} is the version in build/version.ini, {source}.
 ''', encoding='utf-8')
     subprocess.run([str(ROOT / 'run_markdown_templates.sh')], cwd=ROOT, check=True)
     print(f'\n{OUTPUT.read_text(encoding="utf-8")}\nWrote {OUTPUT} and updated the docs')
